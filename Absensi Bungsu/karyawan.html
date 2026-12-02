@@ -120,7 +120,7 @@ header{text-align:center;padding-top:6px}
 <script>
 /* Di dalam Apps Script tidak perlu API_URL (terhubung otomatis).
    Isi API_URL hanya jika halaman ini di-host di luar Apps Script. */
-const CONFIG = { API_URL: '', PIN_LENGTH: 4, RESET_MS: 7000, HISTORY_DEFAULT_DAYS: 7, MAX_RANGE_DAYS: 92, HISTORY_RESET_MS: 120000 };
+const CONFIG = { API_URL: 'https://script.google.com/macros/s/AKfycbxuHww2b3LUgqfgyKe21y0Z0G_-kFXPYyY38BjJ_0f9SHmcHpnZK31EnlXkvybj-8n6/exec', PIN_LENGTH: 4, RESET_MS: 7000, HISTORY_DEFAULT_DAYS: 7, MAX_RANGE_DAYS: 92, HISTORY_RESET_MS: 120000 };
 const IN_GAS = !!(window.google && google.script && google.script.run);
 
 const $ = s => document.querySelector(s);
