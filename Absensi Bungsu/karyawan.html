@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Absensi Karyawan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F2F5F3;--card:#fff;--ink:#13201A;--mute:#5E6E66;--line:#D5DED9;--ok:#0E7C5A;--okbg:#E0F2EA;--bad:#B3261E;--badbg:#FBE8E6}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{font-family:Manrope,system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100dvh;display:flex;justify-content:center}
+input,button,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+.app{width:100%;max-width:440px;padding:calc(env(safe-area-inset-top) + 20px) 20px calc(env(safe-area-inset-bottom) + 20px);display:flex;flex-direction:column;gap:18px}
+header{text-align:center;padding-top:6px}
+#time{display:block;font-size:56px;font-weight:800;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+#date{color:var(--mute);font-size:15px}
+#q{width:100%;padding:14px 16px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);font-size:16px}
+#list{list-style:none;display:grid;gap:8px;margin-top:12px}
+.emp{width:100%;display:flex;align-items:center;gap:14px;padding:10px 14px;min-height:56px;background:var(--card);border:1.5px solid var(--line);border-radius:12px;font-size:17px;font-weight:500;text-align:left;cursor:pointer}
+.emp i{flex:none;width:36px;height:36px;border-radius:50%;background:var(--okbg);color:var(--ok);display:grid;place-items:center;font-style:normal;font-weight:700}
+.emp:active{background:var(--okbg)}
+.msg{color:var(--mute);text-align:center;padding:12px;font-size:15px}
+#s-pin{text-align:center}
+.back{background:none;border:0;color:var(--mute);font-size:15px;padding:8px;cursor:pointer;text-decoration:underline}
+#pin-name{font-size:22px;margin-top:4px}
+.dots{display:flex;justify-content:center;gap:14px;margin:18px 0 8px}
+.dots span{width:16px;height:16px;border-radius:50%;border:2px solid var(--ink)}
+.dots span.on{background:var(--ink)}
+.shake{animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+#pin-err{color:var(--bad);min-height:22px;font-size:15px;font-weight:500}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.pad button{height:64px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);font-size:24px;font-weight:600;cursor:pointer}
+.pad button:active{background:var(--okbg)}
+.pad .fn{font-size:15px;font-weight:500;color:var(--mute);background:transparent;border-color:transparent}
+#s-busy{text-align:center;padding:40px 0;color:var(--mute)}
+.spin{width:36px;height:36px;margin:0 auto 14px;border:4px solid var(--line);border-top-color:var(--ok);border-radius:50%;animation:rot .8s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+#s-result{text-align:center;padding-top:16px}
+.ico{width:88px;height:88px;border-radius:50%;margin:0 auto 18px;display:grid;place-items:center}
+.ico svg{width:44px;height:44px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.ok .ico{background:var(--okbg);color:var(--ok)}
+.bad .ico{background:var(--badbg);color:var(--bad)}
+#res-title{font-size:24px}
+#res-sub{margin:8px 0 24px;color:var(--mute);font-size:17px;line-height:1.6;white-space:pre-line}
+.primary{width:100%;padding:16px;border:0;border-radius:12px;background:var(--ok);color:#fff;font-weight:700;font-size:17px;cursor:pointer}
+.bad .primary{background:var(--ink)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:#E2E9E5;border-radius:14px}
+.seg button{padding:12px;border:0;border-radius:10px;background:transparent;font-weight:600;font-size:16px;color:var(--mute);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink)}
+.sub{color:var(--mute);font-size:15px;line-height:1.5}
+.range{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.range label{display:grid;gap:4px;min-width:0;font-size:13px;font-weight:600;color:var(--mute)}
+.range input{-webkit-appearance:none;appearance:none;display:block;width:100%;min-width:0;height:44px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);font-size:16px;line-height:normal;text-align:left}
+.range input::-webkit-date-and-time-value{text-align:left;min-height:1.3em}
+.presets{display:flex;gap:8px;margin:10px 0 12px}
+.presets button{flex:1;padding:10px 6px;border:1.5px solid var(--line);border-radius:999px;background:transparent;font-weight:600;font-size:14px;cursor:pointer}
+.presets button:active{background:var(--okbg)}
+#h-list h3{font-size:14px;font-weight:700;color:var(--mute);margin:18px 0 8px}
+#h-list ul{list-style:none;display:grid;gap:8px}
+#h-list li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px;background:var(--card);border:1.5px solid var(--line);border-radius:12px}
+#h-list b{display:block;font-weight:600;font-size:16px}
+#h-list small{display:block;font-size:13px;color:var(--bad)}
+#h-list span{font-size:16px;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.shake,.spin{animation:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header><b id="time">00:00:00</b><span id="date"></span></header>
+
+  <div class="seg" id="tabs"><button id="m-absen" aria-pressed="true">Absen</button><button id="m-riwayat" aria-pressed="false">Riwayat</button></div>
+
+  <main>
+    <section id="s-names">
+      <input id="q" type="search" placeholder="Cari nama" autocomplete="off" aria-label="Cari nama karyawan">
+      <ul id="list"></ul>
+      <div class="msg"><p id="names-msg" role="status"></p><button class="back" id="retry" hidden>Coba lagi</button></div>
+    </section>
+
+    <section id="s-pin" hidden>
+      <button class="back" id="back">Ganti nama</button>
+      <h2 id="pin-name"></h2>
+      <div class="dots" id="dots" aria-label="PIN"></div>
+      <p id="pin-err" role="alert"></p>
+      <div class="pad" id="pad"></div>
+    </section>
+
+    <section id="s-history" hidden>
+      <div class="range">
+        <label>Dari<input type="date" id="h-from"></label>
+        <label>Sampai<input type="date" id="h-to"></label>
+      </div>
+      <div class="presets">
+        <button type="button" data-p="1">Hari ini</button>
+        <button type="button" data-p="7">7 hari</button>
+        <button type="button" data-p="month">Bulan ini</button>
+      </div>
+      <p class="sub" id="h-sum" role="status"></p>
+      <div id="h-list"></div>
+    </section>
+
+    <section id="s-busy" hidden>
+      <div class="spin"></div>
+      <p id="busy-msg" role="status"></p>
+    </section>
+
+    <section id="s-result" hidden>
+      <div class="ico" id="res-icon"></div>
+      <h2 id="res-title"></h2>
+      <p id="res-sub"></p>
+      <button class="primary" id="res-btn"></button>
+    </section>
+  </main>
+</div>
+
+<script>
+/* Di dalam Apps Script tidak perlu API_URL (terhubung otomatis).
+   Isi API_URL hanya jika halaman ini di-host di luar Apps Script. */
+const CONFIG = { API_URL: '', PIN_LENGTH: 4, RESET_MS: 7000, HISTORY_DEFAULT_DAYS: 7, MAX_RANGE_DAYS: 92, HISTORY_RESET_MS: 120000 };
+const IN_GAS = !!(window.google && google.script && google.script.run);
+
+const $ = s => document.querySelector(s);
+const pad2 = n => String(n).padStart(2, '0');
+const iso = d => d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+let emps = [], emp = null, pin = '', timer = null, histReq = 0;
+
+/* ---------- API ---------- */
+async function call(body) {
+  try {
+    if (IN_GAS) return await new Promise((ok, no) => google.script.run.withSuccessHandler(ok).withFailureHandler(no).api(body));
+    if (!CONFIG.API_URL) return { ok: false, error: 'NO_BACKEND' };
+    const r = await fetch(CONFIG.API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
+    return await r.json();
+  } catch (e) { return { ok: false, error: 'NETWORK' }; }
+}
+function getLocation() {
+  return new Promise((ok, no) => {
+    if (!navigator.geolocation) return no({ code: 0 });
+    navigator.geolocation.getCurrentPosition(
+      p => ok({ lat: p.coords.latitude, lng: p.coords.longitude, accuracy: Math.round(p.coords.accuracy) }),
+      no, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+  });
+}
+const errText = e => e === 'NETWORK' ? 'Tidak bisa terhubung ke server. Periksa internet Anda.'
+  : e === 'NOT_CONFIGURED' ? 'Lokasi kantor belum diatur. Hubungi admin.'
+  : e === 'NO_BACKEND' ? 'Server belum disambungkan. Isi API_URL atau buka lewat Apps Script.' : 'Terjadi kesalahan. Coba lagi.';
+
+/* ---------- Tampilan ---------- */
+function show(n) {
+  ['names', 'pin', 'busy', 'result', 'history'].forEach(s => $('#s-' + s).hidden = s !== n);
+  $('#tabs').hidden = n !== 'names' && n !== 'history';
+  $('#m-absen').setAttribute('aria-pressed', n !== 'history');
+  $('#m-riwayat').setAttribute('aria-pressed', n === 'history');
+}
+function busy(t) { $('#busy-msg').textContent = t; show('busy'); }
+function tick() {
+  const d = new Date();
+  $('#time').textContent = pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds());
+  $('#date').textContent = d.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+}
+function render() {
+  const q = $('#q').value.trim().toLowerCase();
+  const rows = emps.filter(e => e.name.toLowerCase().includes(q));
+  $('#list').innerHTML = '';
+  rows.forEach(e => {
+    const li = document.createElement('li'), b = document.createElement('button');
+    b.className = 'emp'; b.innerHTML = '<i></i><span></span>';
+    b.firstChild.textContent = e.name[0].toUpperCase();
+    b.lastChild.textContent = e.name;
+    b.onclick = () => pick(e);
+    li.append(b); $('#list').append(li);
+  });
+  $('#names-msg').textContent = rows.length ? '' : 'Nama tidak ditemukan.';
+}
+function drawPin() {
+  $('#dots').innerHTML = Array.from({ length: CONFIG.PIN_LENGTH }, (_, i) => '<span class="' + (i < pin.length ? 'on' : '') + '"></span>').join('');
+}
+function pick(e) { emp = e; pin = ''; $('#pin-name').textContent = e.name; $('#pin-err').textContent = ''; drawPin(); show('pin'); }
+function press(d) {
+  if (pin.length >= CONFIG.PIN_LENGTH) return;
+  pin += d; $('#pin-err').textContent = ''; drawPin();
+  if (pin.length === CONFIG.PIN_LENGTH) submit();
+}
+function del() { pin = pin.slice(0, -1); drawPin(); }
+function pinError(v) {
+  pin = ''; drawPin(); show('pin');
+  $('#pin-err').textContent = v.error === 'WRONG_PIN' ? 'PIN salah. Sisa percobaan: ' + v.attemptsLeft + '.'
+    : v.error === 'LOCKED' ? 'Terlalu banyak percobaan. Coba lagi beberapa menit lagi.' : errText(v.error);
+  const d = $('#dots'); d.classList.remove('shake'); void d.offsetWidth; d.classList.add('shake');
+}
+function result(ok, title, sub) {
+  const s = $('#s-result'); s.className = ok ? 'ok' : 'bad';
+  $('#res-icon').innerHTML = ok ? '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M12 7v6M12 17h.01"/></svg>';
+  $('#res-title').textContent = title; $('#res-sub').textContent = sub;
+  $('#res-btn').textContent = ok ? 'Selesai' : 'Kembali';
+  show('result'); clearTimeout(timer);
+  if (ok) timer = setTimeout(reset, CONFIG.RESET_MS);
+}
+function reset() { clearTimeout(timer); emp = null; pin = ''; $('#q').value = ''; render(); show('names'); }
+
+function setPreset(p) {
+  const t = new Date(), f = new Date(t);
+  if (p === 'month') f.setDate(1); else f.setDate(t.getDate() - (Number(p) - 1));
+  $('#h-from').value = iso(f); $('#h-to').value = iso(t);
+}
+function openHistory() {
+  $('#h-from').max = $('#h-to').max = iso(new Date());
+  if (!$('#h-from').value) setPreset(CONFIG.HISTORY_DEFAULT_DAYS);
+  show('history'); loadHistory();
+}
+async function loadHistory() {
+  const from = $('#h-from').value, to = $('#h-to').value, my = ++histReq;
+  clearTimeout(timer); timer = setTimeout(reset, CONFIG.HISTORY_RESET_MS);
+  $('#h-list').innerHTML = '';
+  if (!from || !to) { $('#h-sum').textContent = 'Pilih tanggal awal dan akhir.'; return; }
+  const days = (new Date(to) - new Date(from)) / 864e5 + 1;
+  if (days < 1) { $('#h-sum').textContent = 'Tanggal awal harus sebelum tanggal akhir.'; return; }
+  if (days > CONFIG.MAX_RANGE_DAYS) { $('#h-sum').textContent = 'Rentang maksimal ' + CONFIG.MAX_RANGE_DAYS + ' hari.'; return; }
+  $('#h-sum').textContent = 'Memuat riwayat…';
+  const r = await call({ action: 'history', from, to });
+  if (my !== histReq) return;
+  if (!r.ok) { $('#h-sum').textContent = errText(r.error) + ' Ubah tanggal atau ketuk pilihan cepat untuk mencoba lagi.'; return; }
+  renderHistory(r.records);
+}
+function renderHistory(rows) {
+  const today = iso(new Date()), late = rows.filter(r => r.late).length, box = $('#h-list'), byDate = {};
+  $('#h-sum').textContent = rows.length ? rows.length + ' catatan absensi, ' + late + ' terlambat.' : 'Tidak ada absensi pada rentang ini.';
+  rows.forEach(r => (byDate[r.date] = byDate[r.date] || []).push(r));
+  Object.keys(byDate).sort().reverse().forEach(date => {
+    const h = document.createElement('h3'), ul = document.createElement('ul');
+    h.textContent = new Date(date + 'T00:00:00').toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    byDate[date].sort((a, b) => a.name.localeCompare(b.name)).forEach(r => {
+      const notes = [], li = document.createElement('li');
+      if (r.late) notes.push('Terlambat');
+      if (!r.out) notes.push(date === today ? 'Belum check-out' : 'Tidak check-out');
+      li.innerHTML = '<div><b></b><small></small></div><span></span>';
+      li.querySelector('b').textContent = r.name;
+      li.querySelector('small').textContent = notes.join(', ');
+      li.querySelector('span').textContent = r.in + ' – ' + (r.out || '–');
+      ul.append(li);
+    });
+    box.append(h, ul);
+  });
+}
+
+/* ---------- Alur absen ---------- */
+async function submit() {
+  const p = pin;
+  busy('Memeriksa PIN…');
+  const v = await call({ action: 'verify', id: emp.id, pin: p });
+  if (!v.ok) return pinError(v);
+  if (v.next === 'done') return result(false, 'Absensi hari ini sudah lengkap', 'Check-in dan check-out sudah tercatat.');
+  let loc = {};
+  if (v.next === 'checkin') {
+    busy('Mengambil lokasi…');
+    try { loc = await getLocation(); }
+    catch (e) {
+      return result(false, 'Lokasi tidak terbaca', e && e.code === 1
+        ? 'Izin lokasi ditolak. Aktifkan lokasi untuk browser ini, lalu coba lagi.'
+        : 'Pastikan GPS aktif dan sinyal baik, lalu coba lagi.');
+    }
+  }
+  busy('Menyimpan absen…');
+  const r = await call({ action: 'record', id: emp.id, pin: p, ...loc });
+  if (r.ok) return result(true, r.type === 'checkin' ? 'Check-in berhasil' : 'Check-out berhasil', emp.name + '\n' + r.time + (r.late ? '\nTerlambat' : ''));
+  if (r.error === 'OUT_OF_RADIUS') return result(false, 'Di luar radius absen', 'Jarak Anda ' + r.distance + ' m dari titik absen (maksimal ' + r.radius + ' m).\nPindah ke lokasi kerja, lalu coba lagi.');
+  if (r.error === 'LOW_ACCURACY') return result(false, 'Sinyal GPS kurang akurat', 'Akurasi lokasi sekitar ' + r.accuracy + ' m (maksimal ' + r.max + ' m).\nPindah ke area terbuka, lalu coba lagi.');
+  if (r.error === 'WRONG_PIN' || r.error === 'LOCKED') return pinError(r);
+  result(false, 'Absen gagal', errText(r.error));
+}
+
+async function load() {
+  $('#retry').hidden = true; $('#names-msg').textContent = 'Memuat daftar karyawan…';
+  const r = await call({ action: 'employees' });
+  if (!r.ok) { $('#names-msg').textContent = errText(r.error); $('#retry').hidden = false; return; }
+  emps = r.employees; render();
+}
+
+/* ---------- Mulai ---------- */
+[1, 2, 3, 4, 5, 6, 7, 8, 9, null, 0, 'del'].forEach(k => {
+  if (k === null) return $('#pad').append(document.createElement('span'));
+  const b = document.createElement('button'); b.type = 'button';
+  if (k === 'del') { b.textContent = 'Hapus'; b.className = 'fn'; b.onclick = del; }
+  else { b.textContent = k; b.onclick = () => press(String(k)); }
+  $('#pad').append(b);
+});
+addEventListener('keydown', e => {
+  if ($('#s-pin').hidden) return;
+  if (/^\d$/.test(e.key)) press(e.key); else if (e.key === 'Backspace') del();
+});
+$('#q').oninput = render;
+$('#m-absen').onclick = reset; $('#m-riwayat').onclick = openHistory;
+$('#h-from').onchange = $('#h-to').onchange = loadHistory;
+document.querySelectorAll('.presets button').forEach(b => b.onclick = () => { setPreset(b.dataset.p); loadHistory(); }); $('#back').onclick = reset; $('#res-btn').onclick = reset; $('#retry').onclick = load;
+tick(); setInterval(tick, 1000); load();
+</script>
+</body>
+</html>
